@@ -890,7 +890,33 @@ const schedule=[
 const SITE_CONTENT_KEY='alfoly_site_content_v1';
 const siteContentDefaults={heroTitle:'رحلتك للجامعة',heroHighlight:'بكل راحة وثقة',heroDesc:'تنقّل منظم، حجز واضح، ومواعيد تعرفها من البداية. خلّي مشوار الجامعة أبسط مع الفولي.',bookingBtn:'ابدأ حجز رحلتك',heroNote1:'حجز إلكتروني',heroNote2:'QR خاص',heroNote3:'مواعيد واضحة',welcomeText:'رحلتك للجامعة بكل راحة وثقة',footerText:'نوصّلك في طريقك للجامعة، بخطوات أوضح ومواعيد منظمة.',servicesTitle:'كل اللي تحتاجه في مكان واحد',servicesDesc:'كل اللي تحتاجه في مكان واحد',service1Title:'الحجز وQR',service1Desc:'سجل بياناتك مرة واحدة، واحتفظ بتذكرتك الرقمية على موبايلك.',service2Title:'مواعيد الرحلات',service2Desc:'اعرف وقت الذهاب والعودة ونقطة تجمعك قبل يوم الرحلة.',service3Title:'الإدارة والمتابعة',service3Desc:'تأكيد الركوب ومسح QR ومتابعة العدد وحالة الدفع اليومي.',service4Title:'الإعلانات والتنبيهات',service4Desc:'تابع تنبيهات الإدارة وتغييرات المواعيد أو نقاط الركوب.',kafrOutTime:'6:15 ص',kafrOutPickup:'الموقف الرئيسي - كفر صقر',kafrOutDriver:'01000000000',kafrBackTime:'2:30 م',kafrBackPickup:'موقف العودة - الجامعة',kafrBackDriver:'01000000000',abuOutTime:'6:30 ص',abuOutPickup:'الموقف الرئيسي - أبو كبير',abuOutDriver:'01000000000',abuBackTime:'2:45 م',abuBackPickup:'موقف العودة - الجامعة',abuBackDriver:'01000000000'};
 let siteContent={...siteContentDefaults};try{siteContent={...siteContentDefaults,...JSON.parse(localStorage.getItem(SITE_CONTENT_KEY)||'{}')}}catch{}
-function renderScheduleFromContent(){schedule[0]={place:'كفر صقر',outTime:siteContent.kafrOutTime,outPickup:siteContent.kafrOutPickup,outDriver:siteContent.kafrOutDriver,backTime:siteContent.kafrBackTime,backPickup:siteContent.kafrBackPickup,backDriver:siteContent.kafrBackDriver};schedule[1]={place:'أبو كبير',outTime:siteContent.abuOutTime,outPickup:siteContent.abuOutPickup,outDriver:siteContent.abuOutDriver,backTime:siteContent.abuBackTime,backPickup:siteContent.abuBackPickup,backDriver:siteContent.abuBackDriver};$('scheduleCards').innerHTML=schedule.map(s=>`<article class="routecard compact-schedule"><h3>${esc(s.place)}</h3><div class="tablewrap"><table class="miniSchedule"><thead><tr><th>الرحلة</th><th>الميعاد</th><th>مكان الركوب</th><th>رقم السائق</th></tr></thead><tbody><tr><td>ركوب</td><td>${esc(s.outTime)}</td><td>${esc(s.outPickup)}</td><td><a href="tel:${esc(s.outDriver)}">${esc(s.outDriver)}</a></td></tr><tr><td>رجوع</td><td>${esc(s.backTime)}</td><td>${esc(s.backPickup)}</td><td><a href="tel:${esc(s.backDriver)}">${esc(s.backDriver)}</a></td></tr></tbody></table></div></article>`).join('')}
+function renderScheduleFromContent(){
+  const sc = siteContent || {};
+  const def = (typeof siteContentDefaults !== 'undefined' && siteContentDefaults) || {};
+  const schedule = [
+    {
+      place: 'كفر صقر',
+      outTime: sc.kafrOutTime ?? def.kafrOutTime ?? '',
+      outPickup: sc.kafrOutPickup ?? def.kafrOutPickup ?? '',
+      outDriver: sc.kafrOutDriver ?? def.kafrOutDriver ?? '',
+      backTime: sc.kafrBackTime ?? def.kafrBackTime ?? '',
+      backPickup: sc.kafrBackPickup ?? def.kafrBackPickup ?? '',
+      backDriver: sc.kafrBackDriver ?? def.kafrBackDriver ?? ''
+    },
+    {
+      place: 'أبو كبير',
+      outTime: sc.abuOutTime ?? def.abuOutTime ?? '',
+      outPickup: sc.abuOutPickup ?? def.abuOutPickup ?? '',
+      outDriver: sc.abuOutDriver ?? def.abuOutDriver ?? '',
+      backTime: sc.abuBackTime ?? def.abuBackTime ?? '',
+      backPickup: sc.abuBackPickup ?? def.abuBackPickup ?? '',
+      backDriver: sc.abuBackDriver ?? def.abuBackDriver ?? ''
+    }
+  ];
+  const cardsEl = $('scheduleCards');
+  if(!cardsEl) return;
+  cardsEl.innerHTML = schedule.map(s => `<article class="routecard compact-schedule"><h3>${esc(s.place)}</h3><div class="tablewrap"><table class="miniSchedule"><thead><tr><th>الرحلة</th><th>الميعاد</th><th>مكان الركوب</th><th>رقم السائق</th></tr></thead><tbody><tr><td>ركوب</td><td>${esc(s.outTime)}</td><td>${esc(s.outPickup)}</td><td><a href="tel:${esc(s.outDriver)}">${esc(s.outDriver)}</a></td></tr><tr><td>رجوع</td><td>${esc(s.backTime)}</td><td>${esc(s.backPickup)}</td><td><a href="tel:${esc(s.backDriver)}">${esc(s.backDriver)}</a></td></tr></tbody></table></div></article>`).join('');
+}
 function applySiteContent(){const h=$('#home .hero h1');if(h)h.innerHTML=esc(siteContent.heroTitle).replace(/\n/g,'<br>')+'<br><span class="fadeword">'+esc(siteContent.heroHighlight)+'</span>';const desc=$('#home .hero p');if(desc)desc.textContent=siteContent.heroDesc;const btn=$('#home .hero button.primary');if(btn)btn.innerHTML=esc(siteContent.bookingBtn)+' <span aria-hidden="true">←</span>';const notes=$('#home .hero-note');if(notes)notes.innerHTML=`<span>${esc(siteContent.heroNote1)}</span><i></i><span>${esc(siteContent.heroNote2)}</span><i></i><span>${esc(siteContent.heroNote3)}</span>`;const welcome=$('.welcome-copy p');if(welcome)welcome.textContent=siteContent.welcomeText;const footer=$('.foot-inner>p');if(footer)footer.textContent=siteContent.footerText;const sectionTitle=$('#home .sectionhead h2');if(sectionTitle)sectionTitle.textContent=siteContent.servicesTitle;const sectionDesc=$('#home .sectionhead p');if(sectionDesc)sectionDesc.textContent=siteContent.servicesDesc;const cards=$('#home .schedulegrid .routecard');for(let i=0;i<4;i++){const card=cards[i];if(card){const title=card.querySelector('h3'),paragraph=card.querySelector('p');title.textContent=siteContent['service'+(i+1)+'Title'];paragraph.textContent=siteContent['service'+(i+1)+'Desc'];}}renderScheduleFromContent()}
 function fillContentEditor(){Object.keys(siteContentDefaults).forEach(k=>{const el=$('edit'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.value=siteContent[k]??siteContentDefaults[k]})}
 function saveContentEditor(){const updated={...siteContent};Object.keys(siteContentDefaults).forEach(k=>{const el=$('edit'+k.charAt(0).toUpperCase()+k.slice(1));if(el)updated[k]=el.value.trim()||siteContentDefaults[k]});siteContent=updated;try{localStorage.setItem(SITE_CONTENT_KEY,JSON.stringify(siteContent))}catch(e){return toast('تعذر حفظ التعديلات على الجهاز')}applySiteContent();toast('تم حفظ محتوى الموقع على هذا الجهاز')}
